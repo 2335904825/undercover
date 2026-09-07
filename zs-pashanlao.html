@@ -74,17 +74,50 @@ tbody tr:hover{background:var(--bg2)}
 .note ul{margin:8px 0 0 18px}
 .note li{margin-bottom:4px}
 .empty{padding:40px;text-align:center;color:var(--tx3);font-size:14px}
+
+#mask{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+  align-items:center;justify-content:center;z-index:99;padding:20px;
+}
+#mask.on{display:flex}
+#qrwrap{
+  background:var(--bg);border-radius:16px;padding:28px 28px 22px;text-align:center;
+  max-width:320px;width:100%;
+}
+#qrwrap h3{font-size:16px;font-weight:500;margin-bottom:4px}
+#qrwrap .kw{font-size:13px;color:var(--tx2);margin-bottom:18px}
+#qr{width:180px;height:180px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+#qr img,#qr canvas{border-radius:8px;display:block}
+#qrfail{font-size:12px;color:var(--tx3);word-break:break-all;line-height:1.5;text-align:left;
+  background:var(--bg2);padding:10px;border-radius:8px;margin-bottom:12px}
+#qrwrap .row{display:flex;gap:8px;justify-content:center}
+#qrwrap button{
+  padding:9px 16px;font-size:13px;border:0.5px solid var(--bd2);border-radius:8px;
+  background:var(--bg);color:var(--tx);cursor:pointer;font-family:inherit;
+}
+#qrwrap button.pri{background:var(--green);border-color:var(--green);color:#fff}
+#hint{margin-top:12px;font-size:12px;color:var(--tx3);line-height:1.5}
+#toast{
+  position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(12px);
+  background:var(--tx);color:#fff;font-size:13px;padding:9px 18px;border-radius:8px;
+  opacity:0;pointer-events:none;transition:.2s;z-index:200;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
 @media(max-width:760px){
   body{padding:20px 12px 48px}
   .tip{display:none}
   th.th-tip,td.tip{display:none}
+  .abtn{padding:8px 12px;font-size:13px}
+  table{font-size:15px}
+  tbody td{padding:14px 8px}
 }
 </style>
 </head>
 <body data-page-node-id="oGT6JQXOr0LNMt0TnEiaCu">
 <div class="wrap" data-page-node-id="QhCpiUAaBtZKPzekygKjHI">
   <h1 data-page-node-id="GYCPb3yUwmkri2RoSv3feW">中山爬山全清单</h1>
-  <p class="sub" data-page-node-id="q3F0U542cAEv8segbIs4bJ">已排除你爬过的 <b data-page-node-id="S4fVt0yEubh9OH2DbmGT2Z">丫髻山 · 狮头山 · 岐澳古道</b>。海拔数据源自中山市档案馆《地貌》章节、8264 及两步路户外社区统计。点击「小红书」直达该山最新笔记。</p>
+  <p class="sub" data-page-node-id="q3F0U542cAEv8segbIs4bJ">已排除你爬过的 <b data-page-node-id="S4fVt0yEubh9OH2DbmGT2Z">丫髻山 · 狮头山 · 岐澳古道</b>。海拔数据源自中山市档案馆《地貌》章节、8264 及两步路户外社区统计。点「小红书」：<b>手机端直接唤起小红书 App</b> 到该山搜索页；<b>电脑端弹二维码</b>，手机扫码即达。</p>
 
   <div class="stats" data-page-node-id="wzklujqzt2FsCGqNO7ce14">
     <div class="stat" data-page-node-id="eLHQFI145DqBFCa0bjvGyF"><div class="n" id="s-total" data-page-node-id="M56gJxcet7h5AMnuFBHDYj">0</div><div class="l" data-page-node-id="bhK1vAkuwGFizSif9w35GG">座山</div></div>
@@ -120,8 +153,10 @@ tbody tr:hover{background:var(--bg2)}
   <div class="note" data-page-node-id="i1RBlxg0AmoMKaZeBB21gt">
     <b data-page-node-id="srs7UUrtjeAXZXV3OiZXEp">关于小红书链接</b>
     <ul data-page-node-id="qyFfPTjdjex1yQFj7znBFC">
-      <li data-page-node-id="H2DFYhrSvbRaC5oF2AmGjt">小红书对未登录访问有登录墙，抓不到具体笔记 ID，所以这里给的是<b data-page-node-id="O4dyA9UqeIrzOkO77qOAAH">搜索直达链接</b>——点开即该山最新的实探笔记流，不编造单篇地址。</li>
-      <li data-page-node-id="Kyqm8f3U2qqCDcIHONgMnO">冷门野峰小红书笔记较少，建议同步在「两步路 / 六只脚」搜轨迹，比看笔记更靠谱。</li>
+      <li data-page-node-id="H2DFYhrSvbRaC5oF2AmGjt">小红书对未登录访问有登录墙，抓不到具体笔记 ID，所以这里给的是<b data-page-node-id="O4dyA9UqeIrzOkO77qOAAH">搜索直达</b>——到该山最新的实探笔记流，不编造单篇地址。</li>
+      <li data-page-node-id="Kyqm8f3U2qqCDcIHONgMnO">手机上打开本页，点「打开小红书」会先用 <code>xhsdiscover://</code> 唤起 App，1.2 秒没反应就自动落到网页版；电脑上点「小红书」是弹二维码，手机扫码即达。</li>
+      <li>跳不过去就点弹窗里的「复制关键词」，进小红书 App 粘贴搜索——这条路最稳。</li>
+      <li>冷门野峰小红书笔记较少，建议同步在「两步路 / 六只脚」搜轨迹，比看笔记更靠谱。</li>
     </ul>
     <b data-page-node-id="rARmuS39XLRJbJPjXCoSCA">安全提醒</b>
     <ul data-page-node-id="gC9fXCAdjOV0e0kvrFgcEA">
@@ -131,6 +166,21 @@ tbody tr:hover{background:var(--bg2)}
     </ul>
   </div>
 </div>
+
+<div id="mask">
+  <div id="qrwrap">
+    <h3 id="qrt">扫码看笔记</h3>
+    <div class="kw" id="qrkw"></div>
+    <div id="qr"></div>
+    <div id="qrfail" style="display:none"></div>
+    <div class="row">
+      <button class="pri" id="cpbtn">复制关键词</button>
+      <button id="qrclose">关闭</button>
+    </div>
+    <div id="hint">用手机相机或浏览器扫码，会打开小红书搜索页。<br>若跳不到 App，就在小红书里粘贴关键词搜索。</div>
+  </div>
+</div>
+<div id="toast"></div>
 
 <script>
 const M = [
@@ -226,8 +276,90 @@ const tb = document.getElementById("tb");
 const q = document.getElementById("q");
 let filter = "all", sortAsc = false;
 
-function xhs(n){ return "https://www.xiaohongshu.com/search_result?keyword=" + encodeURIComponent("中山" + n); }
+const MOBILE = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent);
+const kwOf = n => "中山" + n;
+function xhs(n){ return "https://www.xiaohongshu.com/search_result?keyword=" + encodeURIComponent(kwOf(n)); }
 function amap(n){ return "https://uri.amap.com/search?keyword=" + encodeURIComponent("中山市" + n); }
+function scheme(kw){ return "xhsdiscover://search/result?keyword=" + encodeURIComponent(kw); }
+
+const toastEl = document.getElementById("toast");
+let toastTimer;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>toastEl.classList.remove("on"), 1800);
+}
+
+function copy(text){
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(()=>toast("已复制：" + text), ()=>fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("已复制：" + text); }
+  catch(e){ toast("复制失败，请手动复制"); }
+  document.body.removeChild(ta);
+}
+
+function openXhs(kw, e){
+  if(e) e.preventDefault();
+  const web = "https://www.xiaohongshu.com/search_result?keyword=" + encodeURIComponent(kw);
+  if(MOBILE){
+    const t0 = Date.now();
+    window.location.href = scheme(kw);
+    setTimeout(()=>{
+      if(!document.hidden && Date.now() - t0 < 2500) window.location.href = web;
+    }, 1200);
+  } else {
+    showQR(kw, web);
+  }
+}
+
+const mask = document.getElementById("mask");
+let curKw = "";
+function showQR(kw, url){
+  curKw = kw;
+  document.getElementById("qrt").textContent = kw;
+  document.getElementById("qrkw").textContent = "扫码后在小红书里看这篇的实探笔记";
+  const box = document.getElementById("qr");
+  const fail = document.getElementById("qrfail");
+  box.innerHTML = ""; fail.style.display = "none";
+  mask.classList.add("on");
+  loadQR(ok=>{
+    if(!ok){
+      box.style.display = "none";
+      fail.style.display = "block";
+      fail.textContent = url;
+      return;
+    }
+    box.style.display = "flex";
+    try{ new QRCode(box, { text:url, width:180, height:180, colorDark:"#000", colorLight:"#fff" }); }
+    catch(err){ box.style.display="none"; fail.style.display="block"; fail.textContent = url; }
+  });
+}
+function loadQR(cb){
+  if(window.QRCode) return cb(true);
+  const s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+  s.onload = ()=>cb(!!window.QRCode);
+  s.onerror = ()=>cb(false);
+  document.head.appendChild(s);
+}
+
+document.getElementById("qrclose").onclick = ()=>mask.classList.remove("on");
+mask.onclick = e=>{ if(e.target === mask) mask.classList.remove("on"); };
+document.getElementById("cpbtn").onclick = ()=>copy(curKw);
+
+tb.addEventListener("click", e=>{
+  const a = e.target.closest("a[data-kw]");
+  if(a){ openXhs(a.dataset.kw, e); return; }
+  const c = e.target.closest("a[data-cp]");
+  if(c){ e.preventDefault(); copy("中山市" + c.dataset.cp); window.open(amap(c.dataset.cp), "_blank"); }
+});
 
 function render(){
   const kw = q.value.trim().toLowerCase();
@@ -246,8 +378,8 @@ function render(){
       <td><span class="tag t-${m.lv}">${m.lv}</span></td>
       <td class="tip">${m.tip||""}</td>
       <td><div class="acts">
-        <a class="abtn xhs" target="_blank" rel="noopener" href="${xhs(m.n)}">小红书</a>
-        <a class="abtn" target="_blank" rel="noopener" href="${amap(m.n)}">导航</a>
+        <a class="abtn xhs" target="_blank" rel="noopener" href="${xhs(m.n)}" data-kw="${"中山"+m.n}">${MOBILE?"打开小红书":"小红书"}</a>
+        <a class="abtn" target="_blank" rel="noopener" href="${amap(m.n)}" data-cp="${m.n}">导航</a>
       </div></td>
     </tr>`).join("") : `<tr><td colspan="6" class="empty">没找到，换个关键词试试</td></tr>`;
 }
