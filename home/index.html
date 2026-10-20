@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>房屋空间册 · 现状与家具</title>
+  <link rel="stylesheet" href="assets/spatial/studio.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity"><span class="mark" aria-hidden="true">居</span><div><h1>房屋空间册</h1><p>一栋房子，从空间到生活。</p></div></div>
+    <div class="header-actions"><span class="status">原有布局 · 家具示意</span><button id="sourceButton">资料说明</button><button id="saveButton" class="primary">保存视图</button></div>
+  </header>
+  <div class="workspace">
+    <main id="viewport" aria-label="房屋三维模型，拖动旋转，滚轮缩放">
+      <nav class="floor-nav" aria-label="楼层选择">
+        <button data-floor="f1" class="active">一层 <small>01</small></button><button data-floor="f2">二层 <small>02</small></button><button data-floor="f3">三层 <small>03</small></button><button data-floor="f4">楼顶 <small>04</small></button><button data-floor="all">整栋</button>
+      </nav>
+      <div class="view-caption"><span id="floorCaption">GROUND FLOOR / 01</span><h2 id="sceneTitle">一层 · 家具布置</h2><p id="sceneSubtitle">保留房间与门洞，探索家具的摆放。</p></div>
+      <div id="labels"></div>
+      <div class="camera-tools" aria-label="视角工具"><button id="zoomIn" aria-label="放大">＋</button><button id="zoomOut" aria-label="缩小">−</button><button id="resetCamera">复位</button></div>
+      <div class="bottom-tools">
+        <div class="segmented" aria-label="模型内容"><button data-mode="existing">房屋现状</button><button data-mode="furnished" class="active">家具布置</button></div>
+        <div class="segmented" aria-label="查看角度"><button data-view="perspective" class="active">立体</button><button data-view="top">俯视</button></div>
+        <button id="settingsButton" aria-expanded="false" aria-controls="settings">显示设置</button>
+      </div>
+      <div id="settings" class="settings" hidden>
+        <label>墙体显示<select id="wallHeight"><option value="0.85">低墙剖切</option><option value="0.15">平面轮廓</option><option value="full">完整墙高</option></select></label>
+        <label><span>房间名称</span><input type="checkbox" id="labelToggle" checked></label>
+        <label><span>参考尺寸</span><input type="checkbox" id="dimensionToggle"></label>
+        <label><span>门扇（完整墙高时）</span><input type="checkbox" id="doorToggle" checked></label>
+        <label id="explodeRow" hidden>楼层展开<input id="explode" type="range" min="0" max="5" step="0.1" value="2.5"></label>
+      </div>
+      <div class="interaction-hint">拖动旋转 · 滚轮缩放 · 右键平移</div>
+      <div id="loading" role="status"><span class="loader"></span><strong>正在展开房屋空间</strong></div>
+      <div id="error" role="alert" hidden><strong>模型暂时没有加载成功</strong><p id="errorDetail"></p></div>
+    </main>
+    <aside class="inspector" aria-label="房间资料"><div id="panel"></div></aside>
+  </div>
+  <footer><span>尺寸沿用项目归整数据；家具为建议摆放。</span></footer>
+  <dialog id="sourceDialog"><div class="dialog-heading"><h2>模型与资料</h2><button data-close="sourceDialog" aria-label="关闭资料说明">关闭</button></div><div class="dialog-copy">
+    <p>这版保留项目已有的房间边界、门洞、楼层高度与入户退台。在同一套布局上切换空房和家具方案，便于对照。</p>
+    <h3>现状的依据</h3><p>房间与门洞来自原版模型；照片来自项目实拍。原模型部分尺寸经过归整，仍不等同于实测净尺寸。外墙窗原版暂未定位，本版同样未添加；画面中的白墙不能用于判断真实开窗或采光。</p>
+    <h3>家具的依据</h3><p>床、柜、沙发、桌椅及卫浴设备为建议方案，并非对现场物品的识别或复原。采用常见体量表达摆放关系，购买前需复核净尺寸、门窗、插座和上下水。</p>
+    <h3>楼梯与楼顶</h3><p>楼梯按实拍中的折返关系表达，具体踏步数、起步方向与平台尺寸仍为示意。楼顶沿用原项目的女儿墙与出屋面小间，没有增加休闲家具。</p>
+  </div></dialog>
+  <dialog id="photoDialog"><div class="dialog-heading"><h2 id="photoTitle">实拍照片</h2><button data-close="photoDialog">关闭</button></div><img id="largePhoto" alt="房屋实拍"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script src="assets/libs/three.min.js"></script>
+  <script src="assets/libs/OrbitControls.js"></script>
+  <script src="assets/spatial/house-data.js"></script>
+  <script src="assets/spatial/architecture.js"></script>
+  <script src="assets/spatial/furniture.js"></script>
+  <script src="assets/spatial/studio.js"></script>
+</body>
+</html>
