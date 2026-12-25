@@ -81,7 +81,7 @@ body.focus-mode .layout{grid-template-columns:1fr}
 .picture-wrap::before{top:7px;left:7px;border-width:1px 0 0 1px}
 .picture-wrap::after{bottom:7px;right:7px;border-width:0 1px 1px 0}
 .picture-wrap.has-image{background:rgba(250,246,236,.86)}
-#quizImage{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:none}
+#quizImage{max-width:100%;max-height:100%;object-fit:contain;display:none;flex:none}
 .placeholder{text-align:center;padding:24px;color:var(--ink2)}
 .placeholder .big{margin-bottom:4px}
 .placeholder h3{margin:8px 0 8px;font-family:var(--serif);font-size:28px;font-weight:700;letter-spacing:.24em;color:var(--ink)}
@@ -129,6 +129,14 @@ body.focus-mode .layout{grid-template-columns:1fr}
   padding:9px 26px;border-radius:1px;border:1px solid var(--lined);
 }
 .btn-wrong:hover{background:var(--paper);color:var(--ink)}
+.buzz-players{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.buzz-btn{
+  background:var(--glass2);color:var(--ink2);border:1px solid var(--lined);border-radius:1px;
+  padding:8px 14px;font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.08em;
+}
+.buzz-btn:hover{border-color:var(--vermilion);color:var(--vermilion);background:rgba(168,50,40,.06)}
+.buzz-btn.picked{background:var(--vermilion);color:#f6efe0;border-color:var(--vermilion2)}
+.buzz-btn .pts{opacity:.8;font-size:13px;margin-left:3px}
 .hidden{display:none!important}
 .feedback{min-height:20px;font-family:var(--serif);font-size:14px;letter-spacing:.06em;color:var(--ink2);text-align:center}
 .hint-bar{margin-top:4px;padding-top:6px;border-top:1px solid var(--line);text-align:center;font-size:10px;color:var(--muted);letter-spacing:.04em}
@@ -149,8 +157,8 @@ kbd{background:var(--glass2);border:1px solid var(--line);border-radius:1px;padd
   border-bottom:1px solid var(--line);
 }
 .score-row::before{content:attr(data-no);font-family:var(--serif);font-size:11px;color:var(--muted);width:18px;flex:none}
-.score-row.current{background:rgba(168,50,40,.07)}
-.score-row.current::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--vermilion)}
+.score-row.picked{background:rgba(168,50,40,.07)}
+.score-row.picked::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--vermilion)}
 .score-row.flash-plus{animation:flashPlus .8s ease}
 @keyframes flashPlus{0%{background:rgba(47,59,48,.16)}100%{background:transparent}}
 .avatar{
@@ -158,11 +166,11 @@ kbd{background:var(--glass2);border:1px solid var(--line);border-radius:1px;padd
   font-family:var(--serif);font-weight:700;color:var(--ink2);font-size:12px;
   border:1px solid var(--line);background:rgba(250,246,236,.7);
 }
-.score-row.current .avatar{color:var(--vermilion);border-color:rgba(168,50,40,.45);background:var(--glass2)}
+.score-row.picked .avatar{color:var(--vermilion);border-color:rgba(168,50,40,.45);background:var(--glass2)}
 .score-name{font-family:var(--serif);font-size:13px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .score-tag{font-family:var(--serif);font-size:10px;font-weight:700;color:#f6efe0;background:var(--vermilion);padding:0 4px;border-radius:1px;flex:none;letter-spacing:.06em}
 .score-val{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink);min-width:22px;text-align:center}
-.score-row.current .score-val{color:var(--vermilion)}
+.score-row.picked .score-val{color:var(--vermilion)}
 .score-foot{display:flex;gap:4px;margin-top:7px}
 .score-foot button{flex:1}
 .log-list{max-height:13vh;overflow:auto;display:flex;flex-direction:column;font-size:10px;color:var(--ink2)}
@@ -235,7 +243,7 @@ input:focus,textarea:focus,select:focus{outline:1px solid var(--ink);border-colo
 .thumb-card{background:#fbf7ec;border:1px solid var(--line);border-radius:1px;padding:8px;text-align:center}
 .thumb-img{height:90px;background:#f1e9d8;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
 .thumb-img:hover{border-color:var(--ink)}
-.thumb-img img{width:100%;height:100%;object-fit:contain}
+.thumb-img img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
 .thumb-img .noimg{font-family:var(--serif);font-size:13px;letter-spacing:.12em;color:var(--muted)}
 .thumb-card input{font-size:13px;padding:5px 6px;margin-top:6px;text-align:center;font-weight:600}
 .thumb-card .del{margin-top:5px;width:100%;background:transparent;border:1px solid rgba(168,50,40,.32);color:var(--vermilion);border-radius:1px;padding:4px;font-family:var(--serif);font-size:12px}
@@ -303,7 +311,7 @@ input:focus,textarea:focus,select:focus{outline:1px solid var(--ink);border-colo
     <section class="card stage-card">
       <div class="stage-head">
         <span class="badge round" id="roundBadge">准备开始</span>
-        <span class="badge turn" id="turnBadge">轮到：—</span>
+        <span class="badge turn" id="turnBadge">全员抢答</span>
         <span class="badge lib" id="libBadge">人物库 0 位</span>
       </div>
       <div class="picture-wrap" id="pictureWrap">
@@ -339,13 +347,13 @@ input:focus,textarea:focus,select:focus{outline:1px solid var(--ink);border-colo
           <button class="btn-big btn-skip hidden" id="btnExtend">＋5 秒 继续作答</button>
           <button class="btn-big btn-skip hidden" id="btnSkip">跳过并揭晓</button>
         </div>
-        <div class="judge-row hidden" id="judgeRow">
-          <button class="btn-correct" id="btnCorrect">答对 <span id="correctDelta">+1</span></button>
-          <button class="btn-wrong" id="btnWrong">答错 <span id="wrongDelta">+0</span></button>
+        <div class="judge-row hidden" id="buzzRow">
+          <div class="buzz-players" id="buzzPlayers"></div>
+          <button class="btn-wrong" id="btnNoOne">无人答对</button>
         </div>
         <div class="feedback" id="feedback"></div>
       </div>
-      <div class="hint-bar">倒计时到后不自动亮答案：可加时继续作答，或点「揭晓答案」 · <kbd>空格</kbd> 开始 / 揭晓 · <kbd>A</kbd> 答对 · <kbd>D</kbd> 答错</div>
+      <div class="hint-bar">全员抢答：揭晓后点答对者加分（可多选，再点一次撤销） · <kbd>空格</kbd> 开始 / 揭晓 · <kbd>1–9</kbd> / <kbd>0</kbd> 给对应编号玩家加分</div>
     </section>
 
     <aside class="sidebar">
@@ -359,8 +367,7 @@ input:focus,textarea:focus,select:focus{outline:1px solid var(--ink);border-colo
         </div>
         <div class="score-list" id="scoreList"></div>
         <div class="score-foot">
-          <button class="btn-mini" id="btnNextTurn">下一位 →</button>
-          <button class="btn-mini" id="btnShufflePlayers">打乱顺序</button>
+          <button class="btn-mini" id="btnShufflePlayers">打乱编号</button>
         </div>
       </div>
       <div class="card panel">
@@ -377,18 +384,18 @@ input:focus,textarea:focus,select:focus{outline:1px solid var(--ink);border-colo
 <!-- 参与名单 -->
 <div class="modal" id="modalPlayers">
   <div class="modal-box">
-    <div class="modal-head"><h2>参与名单 · 按顺序轮流答题</h2><button class="btn-ghost" data-close>关闭</button></div>
+    <div class="modal-head"><h2>参与名单 · 全员抢答</h2><button class="btn-ghost" data-close>关闭</button></div>
     <div class="modal-body">
       <div class="field">
         <label>参与人数（合家欢推荐 6–10 人）<span class="count-note" id="countNote">当前 <b>0</b> 人</span></label>
         <div class="chip-row" id="countChips"></div>
       </div>
       <div class="field">
-        <label>批量填写姓名（一行一个，顺序即答题顺序）</label>
+        <label>批量填写姓名（一行一个，编号对应快捷键 1–9 / 0）</label>
         <textarea id="playersText" placeholder="爸爸&#10;妈妈&#10;爷爷&#10;奶奶&#10;外公&#10;外婆&#10;小明&#10;小红"></textarea>
         <div class="desc">也可以用逗号、顿号或分号分隔。保存时同名玩家会保留原有分数。</div>
       </div>
-      <div class="section-title"><span>当前顺序（可用 ↑ ↓ 调整）</span><span id="playerCountText"></span></div>
+      <div class="section-title"><span>当前名单（↑ ↓ 调整编号，对应快捷键）</span><span id="playerCountText"></span></div>
       <div class="people-editor" id="playerEditor"></div>
     </div>
     <div class="modal-foot">
@@ -461,10 +468,15 @@ input:focus,textarea:focus,select:focus{outline:1px solid var(--ink);border-colo
             <option value="random">随机不重复（一轮后重洗）</option>
           </select>
         </div>
-        <div class="field"><label>答对加分</label><input type="number" id="setCorrect" min="-100" max="100"></div>
-        <div class="field"><label>答错加分（可填负数）</label><input type="number" id="setWrong" min="-100" max="100"></div>
+        <div class="field"><label>答对加分（可填负数扣分）</label><input type="number" id="setCorrect" min="-100" max="100"></div>
+        <div class="field"><label>图片显示（均保持原始比例）</label>
+          <select id="setFitMode">
+            <option value="contain">完整显示（留白，不裁切）</option>
+            <option value="cover">铺满画面（等比放大并裁切边缘）</option>
+          </select>
+        </div>
       </div>
-      <div class="field desc" style="color:var(--muted);font-size:12px">倒计时结束后不会自动亮答案，可点「＋秒 继续作答」任意加时，或点「揭晓答案」；判定后自动轮到下一位，人物库播完一轮会自动从头开始（或重新洗牌）。</div>
+      <div class="field desc" style="color:var(--muted);font-size:12px">全员抢答，不指定答题人。倒计时结束后不会自动亮答案，可点「＋秒 继续作答」任意加时，或点「揭晓答案」；揭晓后点答对者加分（可多选，再点一次撤销），也可点「无人答对」。人物库播完一轮会自动从头开始（或重新洗牌）。</div>
     </div>
     <div class="modal-foot"><button class="btn-solid" data-close>保存并关闭</button></div>
   </div>
@@ -494,8 +506,7 @@ const CIRC = 2 * Math.PI * 51;
 
 let state = {
   players: [],            // [{name, score}]
-  currentPlayer: 0,
-  settings: { seconds:5, correct:1, wrong:0, order:'seq', sound:true },
+  settings: { seconds:5, correct:1, order:'seq', sound:true, fitMode:'contain', mode:'buzz' },
   logs: []                // [{round, who, name, ok}]
 };
 let library = [];         // [{id, name, image: Blob|string|null, _url?: string}]
@@ -504,6 +515,7 @@ let queue = [];           // 题库出场顺序（id 列表）
 let queuePos = 0;
 let currentRound = 0;
 let currentItem = null;
+let awarded = new Set();  // 抢答模式：本题已加分的玩家索引
 let timerRAF = null, timerEnd = 0;
 let pendingPreview = [];  // 导入预览
 let replaceTarget = null; // 预览中点击换图的目标
@@ -526,7 +538,7 @@ function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); 
 function loadState(){
   try{
     const raw = localStorage.getItem(LS_KEY);
-    if(raw){ const obj = JSON.parse(raw); state = Object.assign(state, obj); state.settings = Object.assign({seconds:5,correct:1,wrong:0,order:'seq',sound:true}, obj.settings||{}); }
+    if(raw){ const obj = JSON.parse(raw); state = Object.assign(state, obj); state.settings = Object.assign({seconds:5,correct:1,order:'seq',sound:true,fitMode:'contain',mode:'buzz'}, obj.settings||{}); }
   }catch(e){}
 }
 function openDB(){
@@ -569,7 +581,7 @@ async function persistLibrary(){
 /* ========== 圣诞示例人物（内置矢量插画） ========== */
 function svgUrl(body){
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">' +
     '<defs><filter id="ink"><feTurbulence baseFrequency="0.045" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter></defs>' +
     '<rect width="400" height="300" fill="#f2ead9"/>' +
     '<ellipse cx="200" cy="264" rx="138" ry="18" fill="#c8bfa9" opacity=".38"/>' +
@@ -648,10 +660,7 @@ function chime(win){
 function updateBadges(){
   $('libBadge').textContent = '人物库 ' + library.length + ' 位';
   $('roundBadge').textContent = phase === 'idle' ? '准备开始' : '第 ' + currentRound + ' 题';
-  const p = state.players[state.currentPlayer];
-  $('turnBadge').textContent = '轮到：' + (p ? p.name : '—');
-  $('correctDelta').textContent = (state.settings.correct>=0?'+':'') + state.settings.correct;
-  $('wrongDelta').textContent = (state.settings.wrong>=0?'+':'') + state.settings.wrong;
+  $('turnBadge').textContent = state.players.length ? '全员抢答 · ' + state.players.length + ' 人' : '全员抢答';
   $('btnSound').textContent = state.settings.sound ? '有声' : '静音';
   $('btnSound').classList.toggle('active', state.settings.sound);
 }
@@ -663,11 +672,12 @@ function renderScores(flashIdx=-1){
   }
   state.players.forEach((p,i)=>{
     const row = document.createElement('div');
-    row.className = 'score-row' + (i===state.currentPlayer?' current':'') + (i===flashIdx?' flash-plus':'');
-    row.dataset.no = String(i+1).padStart(2,'0');
+    const picked = awarded.has(i);
+    row.className = 'score-row' + (picked?' picked':'') + (i===flashIdx?' flash-plus':'');
+    row.dataset.no = i===9 ? '0' : String(i+1);
     row.innerHTML = '<div class="avatar">'+esc(p.name.slice(0,1)||'?')+'</div>'+
       '<div class="score-name">'+esc(p.name)+'</div>'+
-      (i===state.currentPlayer?'<span class="score-tag">本轮</span>':'')+
+      (picked?'<span class="score-tag">答对</span>':'')+
       '<div class="score-val">'+p.score+'</div>';
     box.appendChild(row);
   });
@@ -677,8 +687,23 @@ function renderLogs(){
   if(!state.logs.length){ box.innerHTML = '<div class="log-empty">还没有答题记录</div>'; return; }
   box.innerHTML = state.logs.slice().reverse().slice(0,60).map(l =>
     '<div class="log-item"><span>#'+l.round+'</span><span class="who">'+esc(l.who)+'</span>'+
-    '<span>猜「'+esc(l.name)+'」</span><span class="'+(l.ok?'ok':'no')+'">'+(l.ok?'答对':'答错')+'</span></div>'
+    (l.who==='无人答对' ? '<span>「'+esc(l.name)+'」</span>' :
+      '<span>猜「'+esc(l.name)+'」</span><span class="'+(l.ok?'ok':'no')+'">'+(l.ok?'答对':'答错')+'</span>')
+    +'</div>'
   ).join('');
+}
+function renderBuzzPlayers(){
+  const box = $('buzzPlayers'); box.innerHTML = '';
+  state.players.forEach((p,i)=>{
+    const b = document.createElement('button');
+    b.className = 'buzz-btn' + (awarded.has(i)?' picked':'');
+    b.dataset.buzz = String(i);
+    b.setAttribute('aria-pressed', awarded.has(i)?'true':'false');
+    b.innerHTML = (i<10 ? '<small style="opacity:.55;margin-right:2px">'+(i===9?'0':i+1)+'</small> ' : '')+
+      esc(p.name) + '<span class="pts">'+p.score+'</span>';
+    box.appendChild(b);
+  });
+  $('btnNoOne').textContent = awarded.size ? '完成本题' : '无人答对';
 }
 function draftPlayerNames(){
   return parseTextNames($('playersText').value).map(x=>x.name).filter(Boolean);
@@ -755,19 +780,20 @@ function nextQuestionItem(){
 }
 const WELCOME_HTML = '<div class="big"><svg width="120" height="54" viewBox="0 0 120 54" aria-hidden="true"><g fill="none" stroke="#2d2922" stroke-width="1.4" stroke-linecap="round" opacity=".7"><path d="M60 46 V14"/><path d="M60 20 L42 34 M60 20 L78 34 M60 30 L48 42 M60 30 L72 42"/><path d="M18 22 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#ad8a4b" stroke="none"/><path d="M102 16 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#a83228" stroke="none"/></g></svg></div><h3>猜猜 TA 是谁</h3><p>点击「开始出题」，看图猜人物</p>';
 function setStageIdle(msg){
-  phase = 'idle'; cancelAnimationFrame(timerRAF);
+  phase = 'idle'; cancelAnimationFrame(timerRAF); awarded.clear();
   $('timerRing').classList.remove('show','urgent');
   $('answerBanner').classList.remove('show');
   $('btnStart').textContent = '开始出题';
   $('btnSkip').classList.add('hidden');
   $('btnExtend').classList.add('hidden');
-  $('judgeRow').classList.add('hidden');
+  $('buzzRow').classList.add('hidden');
   $('quizImage').style.display = 'none';
+  $('quizImage').style.width = ''; $('quizImage').style.height = '';
   $('placeholder').classList.remove('hidden');
   $('pictureWrap').classList.remove('has-image');
   $('placeholder').innerHTML = WELCOME_HTML;
   if(msg) $('feedback').textContent = msg;
-  updateBadges();
+  updateBadges(); renderScores();
 }
 function startCountdown(secs){
   $('timerArc').style.strokeDasharray = CIRC;
@@ -812,68 +838,119 @@ function extendTime(){
   phase = 'counting';
   startCountdown(secs);
 }
+function fitQuizImage(){
+  const img = $('quizImage'), wrap = $('pictureWrap');
+  if(!img || img.style.display==='none' || !img.naturalWidth || !img.naturalHeight) return;
+  const cw = wrap.clientWidth, ch = wrap.clientHeight;
+  if(!cw || !ch) return;
+  const cover = state.settings.fitMode === 'cover';
+  const scale = cover ? Math.max(cw / img.naturalWidth, ch / img.naturalHeight)
+                      : Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
+  img.style.width = Math.ceil(img.naturalWidth * scale) + 'px';
+  img.style.height = Math.ceil(img.naturalHeight * scale) + 'px';
+  if(cover){
+    img.style.position = 'absolute'; img.style.left = '50%'; img.style.top = '50%';
+    img.style.transform = 'translate(-50%,-50%)';
+  } else {
+    img.style.position = ''; img.style.left = ''; img.style.top = ''; img.style.transform = '';
+  }
+}
+addEventListener('resize', fitQuizImage);
 function showQuestion(){
   if(!state.players.length){ toast('请先设置参与名单（至少 1 人）'); openModal('modalPlayers'); return; }
   if(!library.length){ toast('请先导入人物库'); openModal('modalLibrary'); return; }
   currentItem = nextQuestionItem();
   const url = getUrl(currentItem);
   const img = $('quizImage');
-  if(url){ img.src = url; img.style.display = 'block'; $('placeholder').classList.add('hidden'); $('pictureWrap').classList.add('has-image'); }
-  else { img.removeAttribute('src'); img.style.display = 'none'; $('placeholder').classList.remove('hidden'); $('pictureWrap').classList.remove('has-image');
+  if(url){
+    img.onload = fitQuizImage;
+    img.style.width = ''; img.style.height = '';
+    img.src = url; img.style.display = 'block';
+    $('placeholder').classList.add('hidden'); $('pictureWrap').classList.add('has-image');
+    if(img.complete) fitQuizImage();
+  }
+  else { img.removeAttribute('src'); img.style.display = 'none'; img.style.width=''; img.style.height=''; $('placeholder').classList.remove('hidden'); $('pictureWrap').classList.remove('has-image');
     $('placeholder').innerHTML = '<div class="big"><svg width="70" height="54" viewBox="0 0 70 54" fill="none" aria-hidden="true"><rect x="12" y="10" width="46" height="36" stroke="#b6aa92" stroke-width="1.3"/><path d="M12 38 L26 24 L36 34 L46 22 L58 36" stroke="#b6aa92" stroke-width="1.3"/><circle cx="44" cy="20" r="3.5" fill="#ad8a4b"/></svg></div><h3>这位人物暂无图片</h3><p>倒计时照常进行，可在「人物库」补图</p>'; }
+  awarded.clear();
   $('answerBanner').classList.remove('show');
-  $('judgeRow').classList.add('hidden');
+  $('buzzRow').classList.add('hidden');
   $('btnStart').classList.add('hidden');
   $('btnExtend').classList.add('hidden');
   $('btnSkip').textContent = '跳过并揭晓';
   $('btnSkip').classList.remove('hidden');
-  $('feedback').textContent = '轮到 ' + state.players[state.currentPlayer].name + '，快猜猜 TA 是谁！';
+  $('feedback').textContent = '全员抢答 · 猜猜 TA 是谁！';
   phase = 'counting';
-  updateBadges();
+  updateBadges(); renderScores();
   startCountdown(Math.max(1, Number(state.settings.seconds)||5));
 }
 function revealAnswer(){
   if(phase !== 'counting' && phase !== 'timeup') return;
   cancelAnimationFrame(timerRAF);
   phase = 'revealed';
+  awarded.clear();
   $('timerRing').classList.remove('show','urgent');
   $('btnSkip').classList.add('hidden');
   $('btnExtend').classList.add('hidden');
   $('answerName').textContent = currentItem ? currentItem.name : '';
   $('answerBanner').classList.add('show');
-  $('judgeRow').classList.remove('hidden');
-  $('feedback').textContent = '主持人判定：' + state.players[state.currentPlayer].name + ' 答对了吗？';
+  renderBuzzPlayers();
+  $('buzzRow').classList.remove('hidden');
+  $('feedback').textContent = '谜底已揭晓 · 点答对者加分（可多选，再点一次撤销）';
   revealSound();
 }
-function judge(ok){
-  if(phase !== 'revealed' || !currentItem) return;
-  const player = state.players[state.currentPlayer];
-  const delta = ok ? Number(state.settings.correct)||0 : Number(state.settings.wrong)||0;
-  player.score += delta;
-  state.logs.push({ round: queuePos, who: player.name, name: currentItem.name, ok: !!ok });
-  if(state.logs.length > 200) state.logs = state.logs.slice(-200);
+function toggleBuzzPlayer(i){
+  if((phase !== 'revealed' && phase !== 'judged') || !currentItem) return;
+  const player = state.players[i];
+  if(!player) return;
+  const delta = Number(state.settings.correct)||0;
+  if(awarded.has(i)){
+    awarded.delete(i);
+    player.score -= delta;
+    // 撤销本题该玩家的得分记录
+    for(let k=state.logs.length-1;k>=0;k--){
+      if(state.logs[k].round===queuePos && state.logs[k].who===player.name && state.logs[k].ok){ state.logs.splice(k,1); break; }
+    }
+    $('feedback').textContent = '已撤销 ' + player.name + ' 的加分';
+    beep(392,.08,'sine',.05);
+  } else {
+    awarded.add(i);
+    player.score += delta;
+    state.logs.push({ round: queuePos, who: player.name, name: currentItem.name, ok: true });
+    if(state.logs.length > 200) state.logs = state.logs.slice(-200);
+    $('feedback').textContent = player.name + ' 答对！' + (delta>=0?'+':'') + delta + ' 分 · 可继续点其他答对者';
+    correctSound(); confetti(18);
+  }
+  saveState();
+  renderBuzzPlayers(); renderScores(i); renderLogs(); updateBadges();
+}
+function finishBuzzRound(noOne){
+  if(phase !== 'revealed' && phase !== 'judged') return;
   phase = 'judged';
-  $('judgeRow').classList.add('hidden');
+  $('buzzRow').classList.add('hidden');
   $('btnStart').textContent = '开始下一题';
   $('btnStart').classList.remove('hidden');
-  $('feedback').textContent = player.name + (ok ? ' 答对啦！+' : (delta ? ' 答错 '+delta+' 分' : ' 答错，不加分')) + '　→ 下一位：' + (state.players[(state.currentPlayer+1)%state.players.length]?.name || '—');
-  saveState();
-  renderScores(state.currentPlayer);
-  renderLogs();
-  if(ok) correctSound(); else wrongSound();
-  if(ok) confetti(35);
+  if(noOne && !awarded.size){
+    state.logs.push({ round: queuePos, who: '无人答对', name: currentItem ? currentItem.name : '', ok: false });
+    if(state.logs.length > 200) state.logs = state.logs.slice(-200);
+    $('feedback').textContent = '无人答对，本题不计分 · 点「开始下一题」继续';
+    wrongSound();
+  } else if(awarded.size){
+    const names = [...awarded].map(i=>state.players[i]?.name).filter(Boolean).join('、');
+    $('feedback').textContent = '本题答对：' + names + ' · 点「开始下一题」继续';
+  } else {
+    $('feedback').textContent = '本题已结束 · 点「开始下一题」继续';
+  }
+  saveState(); renderLogs(); updateBadges();
 }
 function startOrSkip(){
   if(phase === 'counting' || phase === 'timeup') revealAnswer();
-  else if(phase === 'idle' || phase === 'judged'){
-    if(phase === 'judged') state.currentPlayer = (state.currentPlayer + 1) % state.players.length;
-    saveState(); updateBadges(); renderScores(); showQuestion();
-  }
+  else if(phase === 'revealed') finishBuzzRound(awarded.size === 0);
+  else if(phase === 'idle' || phase === 'judged'){ saveState(); updateBadges(); showQuestion(); }
 }
 function openModal(id){
   if(id==='modalPlayers'){ $('playersText').value = state.players.map(p=>p.name).join('\n'); renderPlayerEditor(); }
   if(id==='modalLibrary'){ renderLibraryList(); renderPreview(); }
-  if(id==='modalSettings'){ $('setSeconds').value=state.settings.seconds; $('setCorrect').value=state.settings.correct; $('setWrong').value=state.settings.wrong; $('setOrder').value=state.settings.order; }
+  if(id==='modalSettings'){ $('setSeconds').value=state.settings.seconds; $('setCorrect').value=state.settings.correct; $('setOrder').value=state.settings.order; $('setFitMode').value=state.settings.fitMode||'contain'; }
   if(id==='modalRank') renderRank();
   $(id).classList.add('show');
 }
@@ -958,7 +1035,11 @@ async function parseRelMap(zip, partPath){
   const doc = await relsFor(zip,partPath);
   const map = new Map();
   if(doc) byLocal(doc,'Relationship').forEach(r=>{
-    map.set(r.getAttribute('Id'), { target:r.getAttribute('Target'), type:r.getAttribute('Type')||'' });
+    map.set(r.getAttribute('Id'), {
+      target:r.getAttribute('Target'),
+      type:r.getAttribute('Type')||'',
+      external:/external/i.test(r.getAttribute('TargetMode')||'')
+    });
   });
   return map;
 }
@@ -1019,17 +1100,23 @@ async function parseXlsx(file){
     const dXml = xmlDoc(await zip.getText(drawingPath));
     const drawingDir = drawingPath.split('/').slice(0,-1).join('/');
     const imgJobs = [];
-    byLocal(dXml,'anchor').forEach(anchor=>{
+    // Excel 图片锚点标签为 oneCellAnchor / twoCellAnchor / absoluteAnchor，不叫 anchor
+    const anchors = Array.from(dXml.getElementsByTagName('*'))
+      .filter(n=>/^(oneCellAnchor|twoCellAnchor|absoluteAnchor)$/.test(n.localName));
+    anchors.forEach(anchor=>{
       const from = firstLocal(anchor,'from');
       const rowEl = from ? firstLocal(from,'row') : null;
       const excelRow = rowEl ? Number(rowEl.textContent)+1 : 0;
       const blip = firstLocal(anchor,'blip');
-      if(!blip) return;
-      const rid = blip.getAttribute('r:embed') || (Array.from(blip.attributes).find(a=>a.localName==='embed')?.value)
-               || blip.getAttribute('r:link') || (Array.from(blip.attributes).find(a=>a.localName==='link')?.value);
-      if(!rid || !dRels.has(rid)) return;
+      if(!blip || !excelRow) return;
+      const embed = blip.getAttribute('r:embed') || (Array.from(blip.attributes).find(a=>a.localName==='embed')?.value);
+      const link = blip.getAttribute('r:link') || (Array.from(blip.attributes).find(a=>a.localName==='link')?.value);
+      // 优先内嵌图 r:embed；忽略 TargetMode="External" 的外部临时路径
+      const rid = [embed, link].find(r=>r && dRels.has(r) && !dRels.get(r).external);
+      if(!rid) return;
       const imgPath = normPath(drawingDir,dRels.get(rid).target);
-      imgJobs.push(zip.getBytes(imgPath).then(b=>{ if(b && excelRow>0) rowImages.set(excelRow, new Blob([b],{type:mimeOf(imgPath)})); }));
+      if(!zip.has(imgPath)) return;
+      imgJobs.push(zip.getBytes(imgPath).then(b=>{ if(b) rowImages.set(excelRow, new Blob([b],{type:mimeOf(imgPath)})); }));
     });
     await Promise.all(imgJobs);
   }
@@ -1248,8 +1335,11 @@ function confetti(count=80){
 $('btnStart').addEventListener('click', startOrSkip);
 $('btnSkip').addEventListener('click', revealAnswer);
 $('btnExtend').addEventListener('click', extendTime);
-$('btnCorrect').addEventListener('click', ()=>judge(true));
-$('btnWrong').addEventListener('click', ()=>judge(false));
+$('buzzPlayers').addEventListener('click', e=>{
+  const b = e.target.closest('[data-buzz]'); if(!b) return;
+  toggleBuzzPlayer(Number(b.dataset.buzz));
+});
+$('btnNoOne').addEventListener('click', ()=>finishBuzzRound(awarded.size === 0));
 $('btnPlayers').addEventListener('click', ()=>openModal('modalPlayers'));
 $('btnLibrary').addEventListener('click', ()=>openModal('modalLibrary'));
 $('btnSettings').addEventListener('click', ()=>openModal('modalSettings'));
@@ -1269,31 +1359,27 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{ i
 
 $('btnResetScore').addEventListener('click', ()=>{
   if(!state.players.length) return toast('名单为空');
-  state.players.forEach(p=>p.score=0); state.currentPlayer=0; state.logs=[];
+  state.players.forEach(p=>p.score=0); state.logs=[];
   saveState(); renderScores(); renderLogs(); updateBadges(); setStageIdle('分数已重置'); toast('所有分数已重置');
 });
 $('btnResetScoreModal').addEventListener('click', ()=>{
-  state.players.forEach(p=>p.score=0); state.currentPlayer=0; state.logs=[];
+  state.players.forEach(p=>p.score=0); state.logs=[];
   saveState(); renderScores(); renderLogs(); updateBadges(); setStageIdle('分数已重置'); closeModals(); toast('所有分数已重置');
 });
 function clearPlayers(){
   if(!state.players.length) return toast('名单已是空的');
   if(!confirm('确定清空全部玩家名单和分数吗？')) return;
-  state.players=[]; state.currentPlayer=0; state.logs=[];
+  state.players=[]; state.logs=[];
   saveState(); renderScores(); renderLogs(); updateBadges(); setStageIdle('名单已清空'); toast('名单已清空');
 }
 $('btnClearPlayers').addEventListener('click', clearPlayers);
 $('btnClearPlayersModal').addEventListener('click', clearPlayers);
 $('btnClearLog').addEventListener('click', ()=>{ state.logs=[]; saveState(); renderLogs(); });
-$('btnNextTurn').addEventListener('click', ()=>{
-  if(!state.players.length) return toast('名单为空');
-  state.currentPlayer=(state.currentPlayer+1)%state.players.length;
-  saveState(); updateBadges(); renderScores();
-  if(phase!=='idle') setStageIdle('已切换到下一位玩家');
-});
 $('btnShufflePlayers').addEventListener('click', ()=>{
   for(let i=state.players.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [state.players[i],state.players[j]]=[state.players[j],state.players[i]]; }
-  state.currentPlayer=0; saveState(); updateBadges(); renderScores(); toast('出场顺序已打乱');
+  saveState(); updateBadges(); renderScores();
+  if(phase==='revealed'||phase==='judged') renderBuzzPlayers();
+  toast('名单编号已打乱（对应快捷键 1–9 / 0）');
 });
 
 /* 玩家设置弹窗 */
@@ -1334,9 +1420,11 @@ $('btnSavePlayers').addEventListener('click', ()=>{
   if(!names.length){ toast('请至少填写 1 位玩家'); return; }
   const oldMap = new Map(state.players.map(p=>[normKey(p.name),p.score]));
   state.players = names.map(n=>({ name:n, score:oldMap.get(normKey(n)) ?? 0 }));
-  if(state.currentPlayer>=state.players.length) state.currentPlayer=0;
-  saveState(); renderScores(); updateBadges(); closeModals();
-  toast('已保存 ' + state.players.length + ' 位玩家，按顺序轮流答题');
+  awarded.clear();
+  saveState(); renderScores(); updateBadges();
+  if(phase==='revealed'||phase==='judged') renderBuzzPlayers();
+  closeModals();
+  toast('已保存 ' + state.players.length + ' 位玩家，全员抢答');
 });
 
 /* 人物库 / 导入 */
@@ -1406,9 +1494,9 @@ $('modalSettings').addEventListener('click', e=>{
   if(e.target.closest('[data-close]')){
     state.settings.seconds = Math.min(30,Math.max(1,Number($('setSeconds').value)||5));
     state.settings.correct = Number($('setCorrect').value)||0;
-    state.settings.wrong = Number($('setWrong').value)||0;
     state.settings.order = $('setOrder').value;
-    queue=[]; queuePos=0; saveState(); updateBadges();
+    state.settings.fitMode = $('setFitMode').value;
+    queue=[]; queuePos=0; saveState(); updateBadges(); fitQuizImage();
   }
 });
 
@@ -1417,8 +1505,10 @@ document.addEventListener('keydown', e=>{
   if(document.querySelector('.modal.show')) return;
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')) return;
   if(e.code==='Space'){ e.preventDefault(); startOrSkip(); }
-  else if(phase==='revealed' && /^Key[AD]$/.test(e.code)){
-    e.preventDefault(); judge(e.code==='KeyA');
+  else if((phase==='revealed' || phase==='judged') && /^(Digit|Numpad)[0-9]$/.test(e.code)){
+    const d = Number(e.code.slice(-1));
+    const idx = d === 0 ? 9 : d - 1;
+    if(state.players[idx]){ e.preventDefault(); toggleBuzzPlayer(idx); }
   }
 });
 
