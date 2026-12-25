@@ -1012,7 +1012,8 @@ async function parseXlsx(file){
   const rowImages = new Map();
   const sRels = await parseRelMap(zip,sheetPath);
   let drawingPath = null;
-  for(const [id,rel] of sRels){ if(/drawing/.test(rel.type)){ drawingPath = normPath('xl',rel.target); break; } }
+  const sheetDir = sheetPath.split('/').slice(0,-1).join('/');
+  for(const [id,rel] of sRels){ if(/drawing/.test(rel.type)){ drawingPath = normPath(sheetDir,rel.target); break; } }
   if(drawingPath && zip.has(drawingPath)){
     const dRels = await parseRelMap(zip,drawingPath);
     const dXml = xmlDoc(await zip.getText(drawingPath));
@@ -1078,6 +1079,8 @@ async function parsePptx(file){
     if(rid && presRels.has(rid)) slidePaths.push(normPath('ppt', presRels.get(rid).target));
   }
   if(!slidePaths.length) throw new Error('PPT 中没有幻灯片');
+  const sldSz = firstLocal(pres,'sldSz');
+  const pageArea = sldSz ? (Number(sldSz.getAttribute('cx'))||0)*(Number(sldSz.getAttribute('cy'))||0) : 0;
   const out = [];
   for(let idx=0; idx<slidePaths.length; idx++){
     const sp = slidePaths[idx];
@@ -1095,19 +1098,23 @@ async function parsePptx(file){
     if(!name) continue;
     const rels = await parseRelMap(zip, sp);
     const dir = sp.split('/').slice(0,-1).join('/');
-    let best = null, bestArea = -1;
-    for(const pic of byLocal(xml,'pic')){
-      const blip = firstLocal(pic,'blip'); if(!blip) continue;
-      const rid = blip.getAttribute('r:embed') || (Array.from(blip.attributes).find(a=>a.localName==='embed')?.value);
-      if(!rid || !rels.has(rid)) continue;
-      const ext = firstLocal(pic,'ext');
+    const imgCands = [];
+    [...byLocal(xml,'pic'), ...byLocal(xml,'sp')].forEach(shape=>{
+      const ext = firstLocal(shape,'ext');
       const area = ext ? (Number(ext.getAttribute('cx'))||0)*(Number(ext.getAttribute('cy'))||0) : 0;
-      if(area < bestArea) continue;
-      const imgPath = normPath(dir, rels.get(rid).target);
+      byLocal(shape,'blip').forEach(blip=>{
+        const rid = blip.getAttribute('r:embed') || (Array.from(blip.attributes).find(a=>a.localName==='embed')?.value);
+        if(rid && rels.has(rid)) imgCands.push({ rid, area, bg: pageArea>0 && area >= pageArea*0.72 });
+      });
+    });
+    const foreground = imgCands.filter(c=>!c.bg).sort((a,b)=>b.area-a.area);
+    const ordered = foreground.length ? foreground : imgCands.sort((a,b)=>b.area-a.area);
+    let best = null;
+    for(const c of ordered){
+      const imgPath = normPath(dir, rels.get(c.rid).target);
       if(!zip.has(imgPath)) continue;
       const bytes = await zip.getBytes(imgPath);
-      if(!bytes) continue;
-      best = new Blob([bytes], {type:mimeOf(imgPath)}); bestArea = area;
+      if(bytes){ best = new Blob([bytes], {type:mimeOf(imgPath)}); break; }
     }
     out.push({ name, imgHint:'', inlineImage:best });
     if(idx % 25 === 24) await new Promise(r=>setTimeout(r,0));
@@ -1157,6 +1164,7 @@ async function parseImportFiles(files){
     if(/\.(pptx|ppt|xlsx|xls|csv)$/i.test(f.name)) docFiles.push(f);
     else if(/^image\//.test(f.type) || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(f.name)) imageFiles.push(f);
   }
+  docFiles.sort((a,b)=> (/\.pptx$/i.test(b.name)?1:0) - (/\.pptx$/i.test(a.name)?1:0));
   const entries = [];
   for(const f of docFiles){
     try{
@@ -1170,17 +1178,23 @@ async function parseImportFiles(files){
     }catch(err){ toast('解析 ' + f.name + ' 失败：' + err.message, 4200); }
   }
   entries.push(...parseTextNames($('importText').value));
+  entries.sort((a,b)=>(b.inlineImage?1:0)-(a.inlineImage?1:0));
   const pool = imageFiles.map(f=>{
     const stem = cleanName(f.name);
     return { file:f, key:normKey(f.name), stem:normKey(stem), display:stem, used:false, blob:f };
   });
-  const usedIds = new Set(), usedNames = new Set();
-  const result = [];
+  const result = [], byName = new Map();
   function addEntry(name, blob, refName){
     const clean = cleanName(name).trim();
-    if(!clean || usedNames.has(normKey(clean))) return;
-    usedNames.add(normKey(clean));
-    result.push({ id:uid(), name:clean, image:blob, _ref:refName||'' });
+    if(!clean) return;
+    const key = normKey(clean);
+    if(byName.has(key)){
+      const existing = byName.get(key);
+      if(!existing.image && blob){ existing.image = blob; existing._ref = refName||''; }
+      return;
+    }
+    const item = { id:uid(), name:clean, image:blob, _ref:refName||'' };
+    byName.set(key, item); result.push(item);
   }
   // 先处理带名字的条目
   for(const e of entries){
@@ -1200,7 +1214,8 @@ async function parseImportFiles(files){
   }
   pendingPreview = result;
   renderPreview();
-  toast(result.length ? '已解析 ' + result.length + ' 位人物，可修改后点「导入预览的人物」' : '未解析到人物，请检查文件内容或粘贴姓名');
+  const withImg = result.filter(r=>r.image).length;
+  toast(result.length ? '已解析 ' + result.length + ' 位人物（' + withImg + ' 位带图），可修改后点「导入预览的人物」' : '未解析到人物，请检查文件内容或粘贴姓名');
   return result;
 }
 
