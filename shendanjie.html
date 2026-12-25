@@ -405,20 +405,20 @@ input:focus,textarea:focus,select:focus{outline:1px solid var(--ink);border-colo
     <div class="modal-body">
       <div class="import-grid">
         <div class="field" style="margin-bottom:0">
-          <label>① 选择图片文件 / Excel 表格（可多选）</label>
+          <label>① 选择 PPT / 图片文件 / Excel 表格（可多选）</label>
           <div class="dropzone" id="dropzone">
             <div class="ico">
               <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-                <path d="M17 4 V22 M11 16 L17 22 23 16 M6 25 V29 H28 V25" stroke="#234a3b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M17 4 V22 M11 16 L17 22 23 16 M6 25 V29 H28 V25" stroke="#2d2922" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
             <strong>点击选择，或把文件拖到这里</strong>
-            <span>支持多张 JPG/PNG/WEBP/GIF、.xlsx（含姓名列+图片列或内嵌图片）、.csv</span>
+            <span>支持 .pptx（一页一题：页面图片 + 姓名文字）、多张 JPG/PNG/WEBP、.xlsx（姓名+图片）、.csv</span>
           </div>
-          <input type="file" id="fileInput" multiple accept="image/*,.xlsx,.csv,.xls" class="hidden">
+          <input type="file" id="fileInput" multiple accept="image/*,.pptx,.ppt,.xlsx,.csv,.xls" class="hidden">
           <div class="desc">
-            图片按文件名匹配姓名（如 <b>圣诞老人.jpg</b> → 圣诞老人）；<br>
-            Excel 建议列：<b>姓名 | 图片</b>，图片可以是文件名，也可以直接嵌入在单元格里。
+            <b>PPT 导入</b>：按一页一题提取人物图片与姓名（自动跳过封面/规则页）；<br>
+            图片按文件名匹配姓名；Excel 建议列 <b>姓名 | 图片</b>（可填文件名或内嵌图片）。
           </div>
         </div>
         <div class="field" style="margin-bottom:0">
@@ -550,16 +550,21 @@ function dbAll(){
   });
 }
 function dbSaveAll(items){
-  return new Promise(resolve=>{
+  return new Promise((resolve,reject)=>{
     if(!db) return resolve();
     const tx = db.transaction('people','readwrite');
     tx.objectStore('people').clear();
     items.forEach(it=>tx.objectStore('people').put({id:it.id,name:it.name,image:it.image}));
     tx.oncomplete = () => resolve();
-    tx.onerror = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error('存储失败'));
+    tx.onabort = () => reject(tx.error || new Error('存储中止'));
   });
 }
-async function persistLibrary(){ await dbSaveAll(library); updateBadges(); }
+async function persistLibrary(){
+  try{ await dbSaveAll(library); }
+  catch(e){ if(library.length) toast('本地存储空间不足：人物库仅在当前页面有效，刷新后需重新导入', 5000); }
+  updateBadges();
+}
 
 /* ========== 圣诞示例人物（内置矢量插画） ========== */
 function svgUrl(body){
@@ -707,11 +712,11 @@ function renderCountChips(){
 }
 function renderLibraryList(){
   const box = $('libraryList'); box.innerHTML = '';
-  if(!library.length){ box.innerHTML = '<div class="log-empty" style="grid-column:1/-1">人物库为空，导入图片或 Excel 吧</div>'; return; }
+  if(!library.length){ box.innerHTML = '<div class="log-empty" style="grid-column:1/-1">人物库为空，导入 PPT / 图片 / Excel 吧</div>'; return; }
   library.forEach((it,i)=>{
     const card = document.createElement('div'); card.className = 'thumb-card';
     const url = getUrl(it);
-    card.innerHTML = '<div class="thumb-img" data-libimg="'+i+'">'+(url?'<img src="'+url+'" alt="">':'<span class="noimg">无图</span>')+'</div>'+
+    card.innerHTML = '<div class="thumb-img" data-libimg="'+i+'">'+(url?'<img loading="lazy" src="'+url+'" alt="">':'<span class="noimg">无图</span>')+'</div>'+
       '<input type="text" value="'+esc(it.name)+'" data-libname="'+i+'">'+
       '<button class="del" data-libdel="'+i+'">删除</button>';
     box.appendChild(card);
@@ -720,11 +725,11 @@ function renderLibraryList(){
 }
 function renderPreview(){
   const box = $('previewList'); box.innerHTML = '';
-  if(!pendingPreview.length){ box.innerHTML = '<div class="log-empty" style="grid-column:1/-1">选择图片 / Excel 或粘贴名单后点「解析预览」</div>'; return; }
+  if(!pendingPreview.length){ box.innerHTML = '<div class="log-empty" style="grid-column:1/-1">选择 PPT / 图片 / Excel 或粘贴名单后点「解析预览」</div>'; return; }
   pendingPreview.forEach((it,i)=>{
     const card = document.createElement('div'); card.className = 'thumb-card';
     const url = getUrl(it);
-    card.innerHTML = '<div class="thumb-img" data-previmg="'+i+'">'+(url?'<img src="'+url+'" alt="">':'<span class="noimg">无图</span>')+'</div>'+
+    card.innerHTML = '<div class="thumb-img" data-previmg="'+i+'">'+(url?'<img loading="lazy" src="'+url+'" alt="">':'<span class="noimg">无图</span>')+'</div>'+
       '<input type="text" value="'+esc(it.name)+'" data-prevname="'+i+'">'+
       '<button class="del" data-prevdel="'+i+'">删除</button>';
     box.appendChild(card);
@@ -1054,6 +1059,61 @@ async function parseCsv(text){
     return { name:c[nameCol]||'', imgHint:c[imgCol]||'', inlineImage:null };
   }).filter(x=>x.name);
 }
+function pptNameOk(t){
+  if(!t || t.length>20) return false;
+  if(/^\d+$/.test(t)) return false;
+  if(!/[\u4e00-\u9fa5A-Za-z0-9]/.test(t)) return false;
+  if(/[，。；：！？「」《》()（）\/]/.test(t)) return false;
+  if(/单击|揭晓|游戏规则|放映模式|MERRY CHRISTMAS|人物问答|随机\s*·\s*第|位人物|答案表|代表作|抢答|分类|一页一题/i.test(t)) return false;
+  return true;
+}
+async function parsePptx(file){
+  const zip = await readZip(await file.arrayBuffer());
+  if(!zip.has('ppt/presentation.xml')) throw new Error('不是有效的 .pptx 文件');
+  const pres = xmlDoc(await zip.getText('ppt/presentation.xml'));
+  const presRels = await parseRelMap(zip, 'ppt/presentation.xml');
+  const slidePaths = [];
+  for(const s of byLocal(pres,'sldId')){
+    const rid = s.getAttribute('r:id') || (Array.from(s.attributes).find(a=>a.localName==='id')?.value);
+    if(rid && presRels.has(rid)) slidePaths.push(normPath('ppt', presRels.get(rid).target));
+  }
+  if(!slidePaths.length) throw new Error('PPT 中没有幻灯片');
+  const out = [];
+  for(let idx=0; idx<slidePaths.length; idx++){
+    const sp = slidePaths[idx];
+    if(!zip.has(sp)) continue;
+    const xml = xmlDoc(await zip.getText(sp));
+    const cands = [];
+    byLocal(xml,'sp').forEach(shape=>{
+      const t = byLocal(shape,'t').map(n=>n.textContent||'').join('').trim();
+      if(!pptNameOk(t)) return;
+      const off = firstLocal(shape,'off');
+      cands.push({ text:t, y: off ? (Number(off.getAttribute('y'))||0) : -1 });
+    });
+    cands.sort((a,b)=>b.y-a.y);
+    const name = cands.length ? cands[0].text : '';
+    if(!name) continue;
+    const rels = await parseRelMap(zip, sp);
+    const dir = sp.split('/').slice(0,-1).join('/');
+    let best = null, bestArea = -1;
+    for(const pic of byLocal(xml,'pic')){
+      const blip = firstLocal(pic,'blip'); if(!blip) continue;
+      const rid = blip.getAttribute('r:embed') || (Array.from(blip.attributes).find(a=>a.localName==='embed')?.value);
+      if(!rid || !rels.has(rid)) continue;
+      const ext = firstLocal(pic,'ext');
+      const area = ext ? (Number(ext.getAttribute('cx'))||0)*(Number(ext.getAttribute('cy'))||0) : 0;
+      if(area < bestArea) continue;
+      const imgPath = normPath(dir, rels.get(rid).target);
+      if(!zip.has(imgPath)) continue;
+      const bytes = await zip.getBytes(imgPath);
+      if(!bytes) continue;
+      best = new Blob([bytes], {type:mimeOf(imgPath)}); bestArea = area;
+    }
+    out.push({ name, imgHint:'', inlineImage:best });
+    if(idx % 25 === 24) await new Promise(r=>setTimeout(r,0));
+  }
+  return out;
+}
 
 /* ========== 批量导入与匹配 ========== */
 function cleanName(raw){
@@ -1094,15 +1154,19 @@ function parseTextNames(text){
 async function parseImportFiles(files){
   const imageFiles = [], docFiles = [];
   for(const f of files){
-    if(/\.xlsx$/i.test(f.name) || /\.csv$/i.test(f.name) || /\.xls$/i.test(f.name)) docFiles.push(f);
+    if(/\.(pptx|ppt|xlsx|xls|csv)$/i.test(f.name)) docFiles.push(f);
     else if(/^image\//.test(f.type) || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(f.name)) imageFiles.push(f);
   }
   const entries = [];
   for(const f of docFiles){
     try{
-      if(/\.xlsx$/i.test(f.name)) entries.push(...await parseXlsx(f));
+      if(/\.pptx$/i.test(f.name)){
+        toast('正在解析 PPT：' + f.name + '，请稍候…', 12000);
+        entries.push(...await parsePptx(f));
+      }
+      else if(/\.xlsx$/i.test(f.name)) entries.push(...await parseXlsx(f));
       else if(/\.csv$/i.test(f.name)) entries.push(...await parseCsv(await f.text()));
-      else toast('旧版 .xls 不支持，请在 Excel 中另存为 .xlsx：' + f.name);
+      else toast('旧版 .xls / .ppt 不支持，请另存为 .xlsx / .pptx：' + f.name);
     }catch(err){ toast('解析 ' + f.name + ' 失败：' + err.message, 4200); }
   }
   entries.push(...parseTextNames($('importText').value));
